@@ -266,6 +266,7 @@ const Cart = () => {
               </div>
               <button
                 type="button"
+                onClick={() => navigate("/checkout")}
                 className="mt-6 flex w-full items-center justify-center gap-2 rounded-2xl bg-[#12110F] px-4 py-3.5 text-sm font-semibold text-white shadow-sm transition hover:bg-[#C8402A] focus:outline-none focus:ring-2 focus:ring-black focus:ring-offset-2"
               >
                 Proceed to Checkout

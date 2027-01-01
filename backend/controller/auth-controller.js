@@ -247,4 +247,46 @@ const authMiddleware = async (req, res, next) => {
 };
 
 
-module.exports = { signup, login, logout, authMiddleware, verifyOTP };
+const getProfile = async (req, res) => {
+  try {
+    const user = await User.findById(req.user.id);
+    if (!user) {
+      return res.status(404).json({ success: false, message: "User not found." });
+    }
+    return res.status(200).json({ success: true, user: user.toSafeJSON() });
+  } catch (error) {
+    return res.status(500).json({ success: false, message: "Failed to load profile." });
+  }
+};
+
+const updateProfile = async (req, res) => {
+  try {
+    const { username, phoneNumber } = req.body;
+    const user = await User.findById(req.user.id);
+    if (!user) {
+      return res.status(404).json({ success: false, message: "User not found." });
+    }
+    if (username) user.username = username.trim();
+    if (phoneNumber) user.phoneNumber = phoneNumber.trim();
+    await user.save();
+    return res.status(200).json({
+      success: true,
+      message: "Profile updated successfully.",
+      user: user.toSafeJSON(),
+    });
+  } catch (error) {
+    return res.status(500).json({ success: false, message: "Failed to update profile." });
+  }
+};
+
+const adminMiddleware = (req, res, next) => {
+  if (req.user?.role !== "admin") {
+    return res.status(403).json({
+      success: false,
+      message: "Admin access required.",
+    });
+  }
+  next();
+};
+
+module.exports = { signup, login, logout, authMiddleware, adminMiddleware, verifyOTP, getProfile, updateProfile };

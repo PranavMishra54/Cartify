@@ -1,5 +1,5 @@
 import { useEffect } from 'react'
-import { Routes, Route } from 'react-router-dom'
+import { Routes, Route, Navigate } from 'react-router-dom'
 import { useDispatch, useSelector } from 'react-redux'
 import Navbar from './components/common/Navbar.jsx'
 import Footer from './components/common/Footer.jsx'
@@ -14,8 +14,13 @@ import Cart from './pages/Cart.jsx'
 import Wishlist from './pages/Wishlist.jsx'
 import Categories from './pages/Categories.jsx'
 import Deals from './pages/Deals.jsx'
+import Checkout from './pages/Checkout.jsx'
+import Orders from './pages/Orders.jsx'
+import Profile from './pages/Profile.jsx'
+import Admin from './pages/Admin.jsx'
 import { fetchCartItems } from './store/shop/cartSlice'
-import { STORAGE_KEY, toggleWishlist } from './store/shop/wishlistSlice'
+import { checkAuth } from './store/auth/authSlice'
+import { STORAGE_KEY, toggleWishlist, fetchWishlist, syncToggleWishlist } from './store/shop/wishlistSlice'
 
 function App() {
   const dispatch = useDispatch()
@@ -24,8 +29,13 @@ function App() {
   const userId = user?.id || user?._id
 
   useEffect(() => {
+    dispatch(checkAuth())
+  }, [dispatch])
+
+  useEffect(() => {
     if (isAuthenticated && userId) {
       dispatch(fetchCartItems(userId))
+      dispatch(fetchWishlist())
     }
   }, [dispatch, isAuthenticated, userId])
 
@@ -34,7 +44,11 @@ function App() {
   }, [wishlistItems])
 
   const handleToggleWishlist = (product) => {
-    dispatch(toggleWishlist(product))
+    if (isAuthenticated) {
+      dispatch(syncToggleWishlist(product))
+    } else {
+      dispatch(toggleWishlist(product))
+    }
   }
 
   const isProductInWishlist = (productId) =>
@@ -90,6 +104,28 @@ function App() {
         <Route path="about" element={<About />} />
         <Route path="categories" element={<Categories />} />
         <Route path="deals" element={<Deals />} />
+        <Route
+          path="checkout"
+          element={isAuthenticated ? <Checkout /> : <Navigate to="/login" replace />}
+        />
+        <Route
+          path="orders"
+          element={isAuthenticated ? <Orders /> : <Navigate to="/login" replace />}
+        />
+        <Route
+          path="profile"
+          element={isAuthenticated ? <Profile /> : <Navigate to="/login" replace />}
+        />
+        <Route
+          path="admin"
+          element={
+            isAuthenticated && user?.role === "admin" ? (
+              <Admin />
+            ) : (
+              <Navigate to="/" replace />
+            )
+          }
+        />
       </Routes>
       <Footer />
     </div>

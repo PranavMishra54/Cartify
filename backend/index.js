@@ -7,6 +7,8 @@ const cookieParser = require("cookie-parser");
 const productRoute = require("./routes/productRoute");
 const authRoute = require("./routes/authRoute");
 const cartRoute = require("./routes/cartRoute");
+const orderRoute = require("./routes/orderRoute");
+const wishlistRoute = require("./routes/wishlistRoute");
 
 mongoose
   .connect(process.env.MONGO_URI,{
@@ -56,6 +58,10 @@ app.use("/api/auth", authRoute);
 app.use("/api/products", productRoute);
 
 app.use("/api/cart",cartRoute);
+
+app.use("/api/orders", orderRoute);
+
+app.use("/api/wishlist", wishlistRoute);
 
 app.listen(port, () => {
   console.log(`Server running on http://localhost:${port}`);

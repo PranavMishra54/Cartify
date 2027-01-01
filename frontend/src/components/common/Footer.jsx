@@ -1,36 +1,35 @@
-import { useState } from "react";
+import { Link } from "react-router-dom";
 
 const FOOTER_LINKS = {
-  Shop: ["New Arrivals", "Best Sellers", "Flash Deals", "Gift Cards"],
-  Help: ["Track Order", "Returns", "FAQ", "Contact Us"],
-  Company: ["About", "Careers", "Press", "Privacy"],
+  Shop: [
+    { label: "All Products", to: "/shop" },
+    { label: "Categories", to: "/categories" },
+    { label: "Flash Deals", to: "/deals" },
+  ],
+  Account: [
+    { label: "My Account", to: "/profile" },
+    { label: "My Orders", to: "/orders" },
+    { label: "Wishlist", to: "/wishlist" },
+    { label: "Shopping Cart", to: "/cart" },
+  ],
+  Company: [
+    { label: "About Us", to: "/about" },
+    { label: "Sign In", to: "/login" },
+    { label: "Create Account", to: "/signup" },
+  ],
 };
 
 export default function Footer() {
-  const [email, setEmail] = useState("");
-
   return (
-    <footer className="bg-[#12110F] px-[5%] py-16 text-white">
-      <div className="mb-14 grid gap-14 md:grid-cols-2 lg:grid-cols-[2fr_1fr_1fr_1fr]">
+    <footer className="bg-[#12110F] px-[5%] py-14 text-white">
+      <div className="mb-12 grid gap-12 md:grid-cols-2 lg:grid-cols-[2fr_1fr_1fr_1fr]">
         <div>
-          <div className="mb-4 font-serif text-3xl font-black tracking-tight">
+          <Link to="/" className="mb-4 inline-block font-serif text-3xl font-black tracking-tight">
             Cart<span className="text-[#C8402A]">ify</span>
-          </div>
+          </Link>
           <p className="max-w-[260px] text-sm leading-7 text-white/50">
             Your one-stop shop for everything you love. Quality products, unbeatable prices, delivered fast.
           </p>
-          <div className="mt-6 flex overflow-hidden rounded-full border border-white/10 bg-white/5">
-            <input
-              type="email"
-              placeholder="Your email for deals…"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              className="w-full border-0 bg-transparent px-4 py-3 text-sm text-white placeholder:text-white/50 focus:outline-none"
-            />
-            <button className="rounded-full bg-[#C8402A] px-5 py-3 text-[11px] font-semibold uppercase tracking-wide text-white transition hover:opacity-90">
-              Subscribe
-            </button>
-          </div>
         </div>
 
         {Object.entries(FOOTER_LINKS).map(([heading, links]) => (
@@ -39,11 +38,14 @@ export default function Footer() {
               {heading}
             </h4>
             <ul className="flex list-none flex-col gap-3">
-              {links.map((l) => (
-                <li key={l}>
-                  <a href="#" className="text-sm text-white/60 transition hover:text-white">
-                    {l}
-                  </a>
+              {links.map((item) => (
+                <li key={item.label}>
+                  <Link
+                    to={item.to}
+                    className="text-sm text-white/60 transition hover:text-white"
+                  >
+                    {item.label}
+                  </Link>
                 </li>
               ))}
             </ul>
@@ -52,17 +54,7 @@ export default function Footer() {
       </div>
 
       <div className="flex items-center justify-between border-t border-white/10 pt-8">
-        <p className="text-sm text-white/35">© 2025 Cartify. All rights reserved.</p>
-        <div className="flex gap-3">
-          {['𝕏', 'in', 'ig'].map((s) => (
-            <div
-              key={s}
-              className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-white/15 text-sm text-white"
-            >
-              {s}
-            </div>
-          ))}
-        </div>
+        <p className="text-sm text-white/35">© {new Date().getFullYear()} Cartify. All rights reserved.</p>
       </div>
     </footer>
   );

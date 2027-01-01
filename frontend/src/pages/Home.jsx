@@ -1,4 +1,4 @@
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { ArrowRight, Dumbbell, Home as HomeIcon, Laptop, Shirt } from "lucide-react";
 import Trending from "./Trending.jsx";
 
@@ -104,7 +104,7 @@ export default function Home({
       </section>
 
       <section className="px-6 py-24 sm:px-10 lg:px-24">
-        <SectionHeader eyebrow="Browse" title="Shop by Category" />
+        <SectionHeader eyebrow="Browse" title="Shop by Category" to="/categories" />
 
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {categories.map((category) => (
@@ -129,7 +129,7 @@ export default function Home({
   );
 }
 
-function SectionHeader({ eyebrow, title }) {
+function SectionHeader({ eyebrow, title, to = "/shop" }) {
   return (
     <div className="mb-12 flex items-end justify-between gap-6">
       <div>
@@ -141,13 +141,13 @@ function SectionHeader({ eyebrow, title }) {
         </h2>
       </div>
 
-      <a
-        href="#"
+      <Link
+        to={to}
         className="hidden shrink-0 items-center gap-2 border-b border-black/25 pb-1 text-sm font-medium text-[#6B6560] hover:text-[#C8402A] sm:flex"
       >
         See all
         <ArrowRight className="h-4 w-4" />
-      </a>
+      </Link>
     </div>
   );
 }
@@ -156,8 +156,9 @@ function CategoryCard({ category }) {
   const Icon = category.icon;
 
   return (
-    <article
-      className={`relative min-h-44 rounded-2xl border p-6 transition hover:-translate-y-1 hover:shadow-lg ${category.className}`}
+    <Link
+      to="/shop"
+      className={`relative block min-h-44 rounded-2xl border p-6 transition hover:-translate-y-1 hover:shadow-lg ${category.className}`}
     >
       <Icon className="mb-5 h-10 w-10" />
       <h3 className="mb-1 text-[17px] font-semibold">{category.name}</h3>
@@ -172,6 +173,6 @@ function CategoryCard({ category }) {
       >
         <ArrowRight className="h-4 w-4" />
       </span>
-    </article>
+    </Link>
   );
 }

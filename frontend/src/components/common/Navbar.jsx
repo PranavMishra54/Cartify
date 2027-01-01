@@ -1,11 +1,12 @@
+import { useState } from "react";
 import { Link, NavLink } from "react-router-dom";
-import { Heart, LogOut, Search, ShoppingBag } from "lucide-react";
+import { Heart, LogOut, Package, ShieldCheck, ShoppingBag, User } from "lucide-react";
 import { useDispatch, useSelector } from "react-redux";
 import { logoutUser } from "@/store/auth/authSlice";
 
 const navLinks = [
-  { label: "Shop", to: "/shop" },
   { label: "Categories", to: "/categories" },
+  { label: "Shop", to: "/shop" },
   { label: "Deals", to: "/deals" },
   { label: "About", to: "/about" },
 ];
@@ -22,6 +23,7 @@ const CountBadge = ({ count }) =>
 
 export default function Navbar({ cartCount, wishlistCount = 0 }) {
   const dispatch = useDispatch();
+  const [menuOpen, setMenuOpen] = useState(false);
   const { isAuthenticated, loading, user } = useSelector(
     (state) => state.auth || {}
   );
@@ -30,8 +32,8 @@ export default function Navbar({ cartCount, wishlistCount = 0 }) {
   const items = Array.isArray(cartItems?.items)
     ? cartItems.items
     : Array.isArray(cartItems)
-    ? cartItems
-    : [];
+      ? cartItems
+      : [];
 
   const dynamicCartCount =
     cartCount !== undefined
@@ -65,9 +67,6 @@ export default function Navbar({ cartCount, wishlistCount = 0 }) {
       </ul>
 
       <div className="flex items-center gap-3 sm:gap-4">
-        <button type="button" aria-label="Search" className={iconButtonClass}>
-          <Search className="h-[18px] w-[18px]" />
-        </button>
 
         <Link
           to="/wishlist"
@@ -88,16 +87,59 @@ export default function Navbar({ cartCount, wishlistCount = 0 }) {
         </Link>
 
         {isAuthenticated ? (
-          <button
-            type="button"
-            onClick={() => dispatch(logoutUser())}
-            disabled={loading}
-            title={user?.username ? `Signed in as ${user.username}` : "Signed in"}
-            className="flex min-w-24 h-10 items-center justify-center gap-2 rounded-full bg-[#12110F] px-7 text-sm font-semibold text-white transition-colors duration-150 hover:bg-[#C8402A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#12110F] focus-visible:ring-offset-2 active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-60"
-          >
-            <LogOut className="h-4 w-4" />
-            <span className="hidden sm:inline">{loading ? "..." : "Logout"}</span>
-          </button>
+          <div className="relative">
+            <button
+              type="button"
+              onClick={() => setMenuOpen((prev) => !prev)}
+              title={user?.username ? `Signed in as ${user.username}` : "Account"}
+              className="flex h-10 w-10 items-center justify-center rounded-full border border-black/15 bg-white text-[#12110F] transition hover:border-[#C8402A] hover:text-[#C8402A]"
+            >
+              <User className="h-4 w-4" />
+            </button>
+
+            {menuOpen && (
+              <div className="absolute right-0 mt-2 w-48 rounded-2xl border border-[#E4D6D2] bg-white py-2 shadow-lg z-50">
+                <Link
+                  to="/profile"
+                  onClick={() => setMenuOpen(false)}
+                  className="flex items-center gap-2.5 px-4 py-2.5 text-sm font-medium text-slate-800 hover:bg-[#F2E8E5] hover:text-[#C8402A]"
+                >
+                  <User className="h-4 w-4" />
+                  My Account
+                </Link>
+                <Link
+                  to="/orders"
+                  onClick={() => setMenuOpen(false)}
+                  className="flex items-center gap-2.5 px-4 py-2.5 text-sm font-medium text-slate-800 hover:bg-[#F2E8E5] hover:text-[#C8402A]"
+                >
+                  <Package className="h-4 w-4" />
+                  My Orders
+                </Link>
+                {user?.role === "admin" && (
+                  <Link
+                    to="/admin"
+                    onClick={() => setMenuOpen(false)}
+                    className="flex items-center gap-2.5 px-4 py-2.5 text-sm font-medium text-[#C8402A] hover:bg-[#F2E8E5]"
+                  >
+                    <ShieldCheck className="h-4 w-4" />
+                    Admin Dashboard
+                  </Link>
+                )}
+                <button
+                  type="button"
+                  disabled={loading}
+                  onClick={() => {
+                    setMenuOpen(false);
+                    dispatch(logoutUser());
+                  }}
+                  className="flex w-full items-center gap-2.5 px-4 py-2.5 text-left text-sm font-medium text-red-600 hover:bg-red-50 disabled:opacity-60"
+                >
+                  <LogOut className="h-4 w-4" />
+                  {loading ? "..." : "Logout"}
+                </button>
+              </div>
+            )}
+          </div>
         ) : (
           <Link
             to="/login"

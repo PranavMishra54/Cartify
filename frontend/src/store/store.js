@@ -3,6 +3,7 @@ import authReducer from './auth/authSlice';
 import productsReducer from './shop/productsSlice';
 import cartReducer from './shop/cartSlice';
 import wishlistReducer from './shop/wishlistSlice';
+import orderReducer from './shop/orderSlice';
 
 
 
@@ -12,6 +13,7 @@ const store=configureStore({
         products : productsReducer,
         cart : cartReducer,  
         wishlist : wishlistReducer,
+        orders : orderReducer,
     },
 })
 
